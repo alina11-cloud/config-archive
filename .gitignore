@@ -1,0 +1,16 @@
+# Сборка
+build/
+*.o
+*.obj
+*.exe
+config_archive
+test_runner
+
+# Файлы архива, создаваемые при запуске
+archive.txt
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+*.user
