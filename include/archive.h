@@ -75,6 +75,12 @@ void service_free(ArchiveService *s);
 SubmitResult service_submit(ArchiveService *s, const char *line,
                             ParseStatus *parse_status, bool *flushed);
 
+/*
+ * Учёт заведомо неверного сообщения (например, строки, не поместившейся
+ * в буфер чтения): считается полученным и отклонённым, регламент соблюдается.
+ */
+SubmitResult service_reject(ArchiveService *s, bool *flushed);
+
 /* Принудительный сброс буфера в архив. Возвращает число записанных записей
  * или -1 при ошибке записи файла. */
 long service_flush(ArchiveService *s);

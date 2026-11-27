@@ -138,6 +138,27 @@ long service_flush(ArchiveService *s)
     return written;
 }
 
+/* Регламент: архивация каждые ARCHIVE_PERIOD полученных сообщений. */
+static SubmitResult apply_regulation(ArchiveService *s, SubmitResult result,
+                                     bool *flushed)
+{
+    if (s->stats.received % ARCHIVE_PERIOD == 0) {
+        if (service_flush(s) < 0) {
+            return SUBMIT_IO_ERROR;
+        }
+        if (flushed != NULL) {
+            *flushed = true;
+        }
+    }
+    return result;
+}
+
+/* Буфер мог остаться полным после неудачной записи — пробуем ещё раз. */
+static bool ensure_buffer_space(ArchiveService *s)
+{
+    return s->buffered < ARCHIVE_PERIOD || service_flush(s) >= 0;
+}
+
 SubmitResult service_submit(ArchiveService *s, const char *line,
                             ParseStatus *parse_status, bool *flushed)
 {
@@ -153,9 +174,7 @@ SubmitResult service_submit(ArchiveService *s, const char *line,
     if (ps == PARSE_EMPTY) {
         return SUBMIT_SKIPPED;
     }
-
-    /* Буфер мог остаться полным после неудачной записи — пробуем ещё раз. */
-    if (s->buffered == ARCHIVE_PERIOD && service_flush(s) < 0) {
+    if (!ensure_buffer_space(s)) {
         return SUBMIT_IO_ERROR;
     }
 
@@ -172,16 +191,18 @@ SubmitResult service_submit(ArchiveService *s, const char *line,
         s->buffer[s->buffered++] = e;
         result = SUBMIT_ACCEPTED;
     }
+    return apply_regulation(s, result, flushed);
+}
 
-    /* Регламент: архивация каждые ARCHIVE_PERIOD полученных сообщений. */
-    if (s->stats.received % ARCHIVE_PERIOD == 0) {
-        long written = service_flush(s);
-        if (written < 0) {
-            return SUBMIT_IO_ERROR;
-        }
-        if (flushed != NULL) {
-            *flushed = true;
-        }
+SubmitResult service_reject(ArchiveService *s, bool *flushed)
+{
+    if (flushed != NULL) {
+        *flushed = false;
     }
-    return result;
+    if (!ensure_buffer_space(s)) {
+        return SUBMIT_IO_ERROR;
+    }
+    s->stats.received += 1;
+    s->stats.invalid += 1;
+    return apply_regulation(s, SUBMIT_INVALID, flushed);
 }
