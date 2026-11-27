@@ -176,8 +176,8 @@ void event_print_table_header(FILE *out)
 
 void event_print_table_row(FILE *out, size_t index, const Event *e)
 {
-    fprintf(out, "| %5zu | %02d:%02d | %-31s | %7d | %6d |\n",
-            index, e->h, e->m, e->node, e->changes, e->errors);
+    fprintf(out, "| %5lu | %02d:%02d | %-31s | %7d | %6d |\n",
+            (unsigned long)index, e->h, e->m, e->node, e->changes, e->errors);
 }
 
 void event_print_table_footer(FILE *out)

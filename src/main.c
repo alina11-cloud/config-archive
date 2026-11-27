@@ -113,9 +113,9 @@ static bool parse_options(int argc, char **argv, Options *opt)
 
 static void report_flush(const ArchiveService *s)
 {
-    printf("  ↳ архивация по регламенту — получено сообщений: %zu, "
-           "записей в архиве: %zu\n",
-           s->stats.received, s->archive.count);
+    printf("  ↳ архивация по регламенту — получено сообщений: %lu, "
+           "записей в архиве: %lu\n",
+           (unsigned long)s->stats.received, (unsigned long)s->archive.count);
 }
 
 static void report_io_error(const ArchiveService *s)
@@ -150,7 +150,7 @@ static bool process_stream(ArchiveService *s, FILE *in, const char *name)
         case SUBMIT_INVALID:
             ++invalid;
             if (reported < MAX_REPORTED_ERRORS) {
-                printf("  %s:%zu: %s\n", name, line_no, parse_status_str(ps));
+                printf("  %s:%lu: %s\n", name, (unsigned long)line_no, parse_status_str(ps));
                 ++reported;
             }
             break;
@@ -166,10 +166,12 @@ static bool process_stream(ArchiveService *s, FILE *in, const char *name)
     }
 
     if (invalid > reported) {
-        printf("  ... строк с ошибками не показано: %zu\n", invalid - reported);
+        printf("  ... строк с ошибками не показано: %lu\n",
+               (unsigned long)(invalid - reported));
     }
-    printf("Источник «%s»: принято %zu, дубликатов %zu, с ошибками %zu\n",
-           name, accepted, duplicates, invalid);
+    printf("Источник «%s»: принято %lu, дубликатов %lu, с ошибками %lu\n",
+           name, (unsigned long)accepted, (unsigned long)duplicates,
+           (unsigned long)invalid);
     return true;
 }
 
@@ -234,8 +236,8 @@ static void show_sorted(const ArchiveService *s)
 static void hint_buffer(const ArchiveService *s)
 {
     if (s->buffered > 0) {
-        printf("  (записей в буфере, ещё не в архиве: %zu — пункт 6 архивирует их сразу)\n",
-               s->buffered);
+        printf("  (записей в буфере, ещё не в архиве: %lu — пункт 6 архивирует их сразу)\n",
+               (unsigned long)s->buffered);
     }
 }
 
@@ -365,8 +367,8 @@ int main(int argc, char **argv)
         ui_print_banner(stdout);
     }
     if (!opt.fresh && service.archive.count > 0) {
-        printf("Загружен архив «%s», записей: %zu\n", opt.archive_path,
-               service.archive.count);
+        printf("Загружен архив «%s», записей: %lu\n", opt.archive_path,
+               (unsigned long)service.archive.count);
     }
 
     bool ok = true;

@@ -39,9 +39,10 @@ void ui_print_menu(FILE *out, const ArchiveService *s)
             "  7. Статистика\n"
             "  0. Выход\n"
             "──────────────────────────────────────────────\n"
-            "  в архиве: %zu   в буфере: %zu/%d   файл: %s\n"
+            "  в архиве: %lu   в буфере: %lu/%d   файл: %s\n"
             "Выберите пункт: ",
-            s->archive.count, s->buffered, ARCHIVE_PERIOD, s->path);
+            (unsigned long)s->archive.count, (unsigned long)s->buffered,
+            ARCHIVE_PERIOD, s->path);
 }
 
 void ui_print_list(FILE *out, const char *title, const EventList *list,
@@ -57,7 +58,7 @@ void ui_print_list(FILE *out, const char *title, const EventList *list,
         event_print_table_row(out, i + 1, &list->items[i]);
     }
     event_print_table_footer(out);
-    fprintf(out, "  Всего записей: %zu\n", list->count);
+    fprintf(out, "  Всего записей: %lu\n", (unsigned long)list->count);
 }
 
 void ui_print_stats(FILE *out, const ArchiveService *s)
@@ -66,15 +67,17 @@ void ui_print_stats(FILE *out, const ArchiveService *s)
     fprintf(out,
             "\n"
             "┌──────────── СТАТИСТИКА СЕАНСА ─────────────┐\n"
-            "│  Получено сообщений:             %8zu  │\n"
-            "│  Отброшено как дубликаты:        %8zu  │\n"
-            "│  Записано в архив:               %8zu  │\n"
+            "│  Получено сообщений:             %8lu  │\n"
+            "│  Отброшено как дубликаты:        %8lu  │\n"
+            "│  Записано в архив:               %8lu  │\n"
             "├────────────────────────────────────────────┤\n"
-            "│  Отклонено (ошибка формата):     %8zu  │\n"
-            "│  Ожидают архивации в буфере:     %8zu  │\n"
-            "│  Выполнено архиваций:            %8zu  │\n"
-            "│  Всего записей в файле архива:   %8zu  │\n"
+            "│  Отклонено (ошибка формата):     %8lu  │\n"
+            "│  Ожидают архивации в буфере:     %8lu  │\n"
+            "│  Выполнено архиваций:            %8lu  │\n"
+            "│  Всего записей в файле архива:   %8lu  │\n"
             "└────────────────────────────────────────────┘\n",
-            st->received, st->duplicates, st->archived,
-            st->invalid, s->buffered, st->flushes, s->archive.count);
+            (unsigned long)st->received, (unsigned long)st->duplicates,
+            (unsigned long)st->archived, (unsigned long)st->invalid,
+            (unsigned long)s->buffered, (unsigned long)st->flushes,
+            (unsigned long)s->archive.count);
 }
